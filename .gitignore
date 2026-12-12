@@ -1,0 +1,5 @@
+build/
+fixtures/
+*.pem
+*.sig
+*.tmp

@@ -1,0 +1,26 @@
+OMC ?= /home/drakestapleton/omega-mv/seed/out/omc
+RUSTC ?= rustc
+
+.PHONY: all build verify clean
+
+all: build
+
+build: build/turing-verify build/gen-public-fixtures build/turing-verify-rs
+
+build/turing-verify: om/turing_verify.om $(OMC)
+	@mkdir -p build
+	$(OMC) < om/turing_verify.om > $@.tmp && chmod +x $@.tmp && mv -f $@.tmp $@
+
+build/gen-public-fixtures: om/gen_public_fixtures.om $(OMC)
+	@mkdir -p build
+	$(OMC) < om/gen_public_fixtures.om > $@.tmp && chmod +x $@.tmp && mv -f $@.tmp $@
+
+build/turing-verify-rs: rs/turing_verify_rs.rs
+	@mkdir -p build
+	$(RUSTC) --edition 2021 -O -D warnings rs/turing_verify_rs.rs -o $@
+
+verify: build
+	sh scripts/verify_all.sh
+
+clean:
+	rm -rf build fixtures

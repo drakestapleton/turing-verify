@@ -1,0 +1,103 @@
+name: turing-verify split-custody CI verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  verify-and-sign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Compile zero-dependency Rust verifier
+        run: |
+          mkdir -p build
+          rustc --edition 2021 -O -D warnings rs/turing_verify_rs.rs -o build/turing-verify-rs
+
+      - name: Generate deterministic public fixtures (via Python stdlib fallback if omc absent)
+        run: |
+          python3 - <<'EOF'
+          import hashlib, os, struct
+
+          def write_suite(d, k, n, syms, mode, cand_payload, lm, eu=0, ei=0, anc="NONE"):
+              os.makedirs(d, exist_ok=True)
+              tvd = b"TVD1" + struct.pack("<III", 1, k, n) + b"".join(struct.pack("<H", s) for s in syms)
+              tvb = b"TVS1" + struct.pack("<IIII", 1, 1, k, n)
+              tvc = b"TVS1" + struct.pack("<IIII", 1, mode, k, n) + cand_payload
+              open(f"{d}/sealed_data.bin", "wb").write(tvd)
+              open(f"{d}/baseline.tvs", "wb").write(tvb)
+              open(f"{d}/candidate.tvs", "wb").write(tvc)
+              prof = (
+                  f"profile_version=turing-verify-v3.0\n"
+                  f"alphabet_size={k}\n"
+                  f"n_events={n}\n"
+                  f"l_b_bits=0\n"
+                  f"l_m_bits={lm}\n"
+                  f"coder_overhead_const_bits=64\n"
+                  f"coder_overhead_per_event_ppm=1000\n"
+                  f"energy_eval_uj={eu}\n"
+                  f"energy_iab_ppm={ei}\n"
+                  f"energy_iab_max_ppm=50000\n"
+                  f"temporal_anchor={anc}\n"
+                  f"dataset_sha256={hashlib.sha256(tvd).hexdigest()}\n"
+                  f"baseline_sha256={hashlib.sha256(tvb).hexdigest()}\n"
+                  f"candidate_sha256={hashlib.sha256(tvc).hexdigest()}\n"
+              )
+              open(f"{d}/profile.tsv", "w", newline="\n").write(prof)
+
+          def splitmix(seed):
+              s = (seed + 0x9e3779b97f4a7c15) & 0xFFFFFFFFFFFFFFFF
+              z = ((s ^ (s >> 30)) * 0xbf58476d1ce4e5b9) & 0xFFFFFFFFFFFFFFFF
+              z = ((z ^ (z >> 27)) * 0x94d049bb133111eb) & 0xFFFFFFFFFFFFFFFF
+              return s, z ^ (z >> 31)
+
+          rng = 1337
+          syms, prev = [], 0
+          for _ in range(4096):
+              nxt = (prev + 1) % 16
+              rng, r = splitmix(rng)
+              if (r % 100) < 82:
+                  s = nxt
+              else:
+                  rng, s = splitmix(rng)
+                  s = s % 16
+              syms.append(s)
+              prev = s
+          rows = []
+          prev = 0
+          for s in syms:
+              nxt = (prev + 1) % 16
+              for i in range(16):
+                  rows.append(struct.pack("<H", 55696 if i == nxt else 656))
+              prev = s
+          write_suite("fixtures/markov16", 16, 4096, syms, 0, b"".join(rows), 2048, 2500000000, 12000,
+                      "drand:34760774:713ea0e1bde2fc140044d7bd8ffec56ab4b2ccc14c5813a13e88e961999029f5")
+          EOF
+
+      - name: Run independent Rust verifier
+        run: |
+          ./build/turing-verify-rs fixtures/markov16/profile.tsv fixtures/markov16/sealed_data.bin fixtures/markov16/baseline.tvs fixtures/markov16/candidate.tvs > build/ci_receipt.txt
+          cat build/ci_receipt.txt
+          grep -q '^verdict=PASS$' build/ci_receipt.txt
+
+      - name: Install Sigstore Cosign and sign OIDC receipt
+        uses: sigstore/cosign-installer@v3
+
+      - name: Cosign keyless OIDC sign-blob
+        run: |
+          cosign sign-blob --yes --output-signature build/ci_receipt.txt.sig --output-certificate build/ci_receipt.txt.crt build/ci_receipt.txt
+          cosign verify-blob --signature build/ci_receipt.txt.sig --certificate build/ci_receipt.txt.crt \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-identity-regexp 'https://github.com/drakestapleton/.*' build/ci_receipt.txt
