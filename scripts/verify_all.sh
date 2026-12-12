@@ -110,6 +110,6 @@ echo "ED25519_SIG_GATE: PASS (valid verified, tampered rejected rc=${tamper_rc})
 
 echo "TURING_VERIFY_SUITE: PASS" >> "$RECEIPT.tmp"
 mv -f "$RECEIPT.tmp" "$RECEIPT"
-sha256sum "$RECEIPT" README.md om/turing_verify.om om/gen_public_fixtures.om rs/turing_verify_rs.rs scripts/sign_receipt.sh scripts/verify_all.sh > evidence/SHA256SUMS.txt
+sha256sum LICENSE NOTICE Makefile README.md .github/workflows/turing-verify-ci.yml om/*.om rs/*.rs scripts/*.sh docs/*.md evidence/*RECEIPT.txt > evidence/SHA256SUMS.txt
 sha256sum -c evidence/SHA256SUMS.txt
 echo "TURING_VERIFY_SUITE: PASS"

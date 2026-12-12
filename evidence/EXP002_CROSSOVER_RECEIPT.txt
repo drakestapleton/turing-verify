@@ -1,5 +1,5 @@
 receipt: EXP002_SECTION6_CROSSOVER_V3
-commit: fa77c61e2d74
+commit: d48623dba61b
 omc_sha256: 6ac2b1e7bd9b37f8800a0199960f9cb8170707d9fc58f51f3f00125a2d070173
 kind: public deterministic generator + dual-verifier bit-exact receipts (Pure OM-2 + Rust)
 ROW ou iid compact N=512: raw_gain=6.144 bic_gain=1.644 T_ans=-24 rsha=348940e9d1d3cbf6bc7338a343dc83d999862995502b385fae39a6fca0e6e92e

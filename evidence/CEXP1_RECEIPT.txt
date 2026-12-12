@@ -1,6 +1,6 @@
 CEXP1_BENCH_V1
 sequences=30 tasks_per_seq=12 scored_obs_per_task=1596 total_scored_obs=574560 eval_budget=20000
-clip_count=0 clip_ppm=0 wall_ms=9262 ceiling_ms=37080
+clip_count=0 clip_ppm=0 wall_ms=9267 ceiling_ms=37440
 seq=0 free_milli=64350084 retain_milli=64382361 neural_milli=53451792
 seq=1 free_milli=63825322 retain_milli=63882069 neural_milli=52092289
 seq=2 free_milli=64336520 retain_milli=64373607 neural_milli=52123468
@@ -37,7 +37,7 @@ paired_retain_minus_neural_milli=10991981 ci95_lo_milli=10498026 ci95_hi_milli=1
 mean_evals_free=20000 mean_evals_retain=19975 mean_evals_neural=17556
 mean_final_lib_size_milli=5633
 aborts_free=0 aborts_retain=0 aborts_neural=0
-calibration=CAL_SEQ0_MS=311 CEIL_4X_30SEQ_MS=37320
+calibration=CAL_SEQ0_MS=312 CEIL_4X_30SEQ_MS=37440
 dual_verifier_cross_checks=9
 bundle=seq0_t0_lib_free T_ideal_ub=5578058649 T_ans=5584 L_ans_M_bits=7136 H1_BRIDGE=PASS dual_diff_bytes=0 receipt_sha256=45ade955e19c4844fd72cffef0abc8b9dfe778e02b5d78e93349ab30476ed1fc
 bundle=seq0_t0_lib_retain T_ideal_ub=5578058649 T_ans=5584 L_ans_M_bits=7136 H1_BRIDGE=PASS dual_diff_bytes=0 receipt_sha256=45ade955e19c4844fd72cffef0abc8b9dfe778e02b5d78e93349ab30476ed1fc
