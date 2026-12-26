@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // Copyright 2026 Drake Stapleton (AIEN / aien-dev)
 // rs/turing_verify_rs.rs: Independent zero-dependency Rust second verifier.
 // Compiles with `rustc -O rs/turing_verify_rs.rs -o build/turing-verify-rs` (std only).

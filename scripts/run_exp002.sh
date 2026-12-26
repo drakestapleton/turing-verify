@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 # Copyright 2026 Drake Stapleton (AIEN / aien-dev)
 # Run EXP-002 stochastic law discovery + post-freeze interventional crossover through dual verifiers.
 

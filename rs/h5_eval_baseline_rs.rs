@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: MIT
 // Copyright 2026 Drake Stapleton (AIEN / aien-dev)
 //
 // Unoptimized framework-style external Rust baseline strictly for Track 3 H5

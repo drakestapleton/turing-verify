@@ -37,4 +37,4 @@ sha256sum -c evidence/SHA256SUMS.txt
 
 ## Licensing
 
-Canonical first-party license: `Apache-2.0 WITH LLVM-exception` ([LICENSE](LICENSE)) plus [NOTICE](NOTICE).
+Canonical first-party license: [MIT License](LICENSE) plus [NOTICE](NOTICE).
